@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <h1>{{ title }}</h1>
+    <form class="filters" id="filters" method="get" action="/">
+      <label>
+        <span>Pays</span>
+        <select name="country" id="f-country">
+          <option value="">Tous les pays</option>
+          {% for c in options.countries %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Catégorie</span>
+        <select name="job_category" id="f-category">
+          <option value="">Toutes les catégories</option>
+          {% for c in options.categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+      </label>
+      <a class="reset" href="/" id="f-reset">Réinitialiser</a>
+      <noscript><button type="submit">Filtrer</button></noscript>
+    </form>
+  </header>
+
+  <!-- Identité infrastructure : rendue côté serveur par le Pod qui a servi la page -->
+  <section class="infra" id="infra" data-cluster="{{ infra.cluster }}" aria-label="Infrastructure">
+    <div class="served">
+      <p class="served-label">Page servie par</p>
+      <p class="served-cluster" id="infra-cluster">{{ infra.cluster }}</p>
+      <dl class="served-meta">
+        <div><dt>Pod</dt><dd id="infra-pod">{{ infra.pod }}</dd></div>
+        <div><dt>Nœud</dt><dd id="infra-node">{{ infra.node }}</dd></div>
+        <div><dt>Version</dt><dd id="infra-version">{{ infra.version }}</dd></div>
+      </dl>
+    </div>
+    <div class="probe">
+      <div class="probe-head">
+        <p class="served-label">Qui répond, toutes les 2 s</p>
+        <button type="button" id="probe-toggle" aria-pressed="false">Démarrer</button>
+      </div>
+      <ol class="probe-track" id="probe-track" aria-live="polite"></ol>
+      <p class="probe-hint" id="probe-hint">Interroge <code>/api/infra</code> en boucle pour voir la répartition et les bascules sans recharger la page.</p>
+    </div>
+  </section>
+
+  <main>
+    <p class="status" id="status" role="status"></p>
+
+    <section class="kpis" aria-label="Indicateurs clés">
+      <div class="kpi"><p class="kpi-value" id="k-jobs">–</p><p class="kpi-label">offres</p></div>
+      <div class="kpi"><p class="kpi-value" id="k-salary">–</p><p class="kpi-label">salaire annuel moyen</p><p class="kpi-sub" id="k-salary-sub"></p></div>
+      <div class="kpi"><p class="kpi-value" id="k-demand">–</p><p class="kpi-label">demand score moyen</p></div>
+      <div class="kpi"><p class="kpi-value" id="k-remote">–</p><p class="kpi-label">remote-friendly</p></div>
+      <div class="kpi"><p class="kpi-value" id="k-llm">–</p><p class="kpi-label">rôles LLM</p><p class="kpi-sub" id="k-llm-sub"></p></div>
+    </section>
+
+    <section class="charts" aria-label="Graphiques">
+      <figure class="chart chart-wide">
+        <figcaption>Salaire par catégorie : moyenne et médiane (USD)</figcaption>
+        <div class="canvas-box tall"><canvas id="c-salary"></canvas></div>
+      </figure>
+      <figure class="chart">
+        <figcaption>Pays qui concentrent le plus d'offres</figcaption>
+        <div class="canvas-box"><canvas id="c-countries"></canvas></div>
+      </figure>
+      <figure class="chart">
+        <figcaption>Compétences les plus demandées</figcaption>
+        <div class="canvas-box"><canvas id="c-skills"></canvas></div>
+      </figure>
+      <figure class="chart">
+        <figcaption>Demand score moyen par catégorie</figcaption>
+        <div class="canvas-box"><canvas id="c-demand"></canvas></div>
+      </figure>
+      <figure class="chart">
+        <figcaption>Mode de travail</figcaption>
+        <div class="canvas-box"><canvas id="c-remote"></canvas></div>
+      </figure>
+    </section>
+
+    <section class="jobs" aria-label="Offres">
+      <h2>Offres les mieux payées <span id="jobs-count"></span></h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Poste</th><th>Catégorie</th><th>Expérience</th><th>Lieu</th><th>Mode</th><th class="num">Salaire</th><th class="num">Demande</th></tr>
+          </thead>
+          <tbody id="jobs-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    API : <a href="/api/stats">/api/stats</a>, <a href="/api/charts">/api/charts</a>, <a href="/api/jobs">/api/jobs</a>, <a href="/health">/health</a>
+  </footer>
+
+  <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,10 +1,6 @@
 # AI Jobs Market - MicroK8s HA
 
-Dashboard Flask d'analyse du marché de l'emploi IA, destiné à être déployé
-sur deux clusters MicroK8s derrière HAProxy.
-
-> État : **partie 1 terminée** (données, application, image Docker).
-> Les dossiers `k8s/` et `haproxy/` seront ajoutés dans les parties suivantes.
+Dashboard Flask d'analyse du marché.
 
 ## Arborescence
 
@@ -36,23 +32,7 @@ ai-jobs-ha/
 | `GET /api/filters` | Valeurs possibles des filtres |
 | `GET /api/infra` | Cluster, Pod, nœud, version qui ont répondu |
 
-Filtres sur les routes `/api/*` : `?country=France&job_category=Research`.
-Un filtre vide signifie « tout » ; une valeur inconnue renvoie **400**.
-Chaque réponse porte un en-tête `X-Served-By: cluster/pod/node`.
-
-## Variables d'environnement
-
-| Variable | Défaut | Fournie plus tard par |
-|---|---|---|
-| `CLUSTER_NAME` | `local` | Deployment (valeur fixe par cluster) |
-| `POD_NAME` | hostname | Downward API `metadata.name` |
-| `NODE_NAME` | `local` | Downward API `spec.nodeName` |
-| `APP_TITLE` | AI Jobs Market Dashboard | ConfigMap |
-| `APP_VERSION` | `1.0` | Deployment (utile pour le rolling update) |
-| `DATA_PATH` | `data/…csv` | Dockerfile |
-| `LOG_HEALTH` | `1` | Mettre `0` pour ne pas logguer les probes |
-
-## 1. Lancer en local (sans Docker)
+## Lancer en local (sans Docker)
 
 ```bash
 cd ai-jobs-ha
@@ -63,23 +43,6 @@ pip install -r requirements-dev.txt
 python scripts/explore_data.py     # checkpoint section 2
 pytest -q                          # 11 tests doivent passer
 python app/app.py                  # http://localhost:8000
-```
-
-Simuler un cluster pour voir le bandeau changer de couleur :
-
-```bash
-CLUSTER_NAME=cluster-b NODE_NAME=test-node python app/app.py
-```
-
-## 2. Image Docker
-
-```bash
-docker build -t ai-jobs-dashboard:1.0 .
-docker run --rm -p 8000:8000 ai-jobs-dashboard:1.0
-
-curl http://localhost:8000/health
-curl http://localhost:8000/api/stats
-curl -I http://localhost:8000/ | grep X-Served-By
 ```
 
 ## Choix techniques

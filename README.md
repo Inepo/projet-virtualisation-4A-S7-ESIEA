@@ -7,15 +7,15 @@ Dashboard Flask d'analyse du marché.
 ```
 ai-jobs-ha/
 ├── app/
-│   ├── app.py            # serveur Flask (routes HTML + API)
-│   ├── analytics.py      # calculs pandas, indépendants de Flask
+│   ├── app.py            
+│   ├── analytics.py      
 │   ├── templates/index.html
-│   └── static/           # style.css, app.js, vendor/chart.umd.js (Chart.js embarqué)
+│   └── static/           
 ├── data/ai_jobs_market_2025_2026.csv
-├── scripts/explore_data.py   # checkpoint section 2 : réponses aux 6 questions Data
-├── tests/                    # pytest
-├── requirements.txt          # dépendances de l'image
-├── requirements-dev.txt      # + pytest
+├── scripts/explore_data.py
+├── tests/ 
+├── requirements.txt  
+├── requirements-dev.txt
 ├── Dockerfile
 └── .dockerignore
 ```
@@ -37,12 +37,12 @@ ai-jobs-ha/
 ```bash
 cd ai-jobs-ha
 python3 -m venv .venv
-source .venv/bin/activate          # Windows : .venv\Scripts\activate
+source .venv/bin/activate  
 pip install -r requirements-dev.txt
 
-python scripts/explore_data.py     # checkpoint section 2
-pytest -q                          # 11 tests doivent passer
-python app/app.py                  # http://localhost:8000
+python scripts/explore_data.py   
+pytest -q                      
+python app/app.py         
 ```
 
 ## Choix techniques
